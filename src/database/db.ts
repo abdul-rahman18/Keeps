@@ -1,0 +1,15 @@
+import Dexie, { type Table } from 'dexie';
+export interface Account { id:string; displayName:string; color:string; archived:boolean; createdAt:number }
+export interface Post { id:string; canonicalUrl:string; shortcode:string; creatorUsername:string|null; caption:string|null; mediaType:string|null; favorite:boolean; notes:string; title:string; reviewed:boolean; createdAt:number; updatedAt:number; deletedAt:number|null; localMediaId?:string|null }
+export interface AccountSave { id:string; accountId:string; postId:string; savedAt:number|null; importedAt:number }
+export interface Collection { id:string; name:string; accountId:string|null; createdAt:number }
+export interface CollectionPost { id:string; collectionId:string; postId:string; sourceAccountId:string|null }
+export interface CollectionSource {id:string;collectionId:string;accountId:string}
+export interface Media { id:string; blob:Blob; mimeType:string; size:number }
+export interface ImportHistory { id:string; accountId:string; fileNames:string[]; importedAt:number; totalRecords:number; insertedRecords:number; duplicateRecords:number; errors:string[] }
+export class KeepsDB extends Dexie {
+ accounts!:Table<Account,string>; posts!:Table<Post,string>; accountSaves!:Table<AccountSave,string>; collections!:Table<Collection,string>; collectionPosts!:Table<CollectionPost,string>; collectionSources!:Table<CollectionSource,string>; importHistory!:Table<ImportHistory,string>; settings!:Table<{key:string;value:unknown},string>; media!:Table<Media,string>;
+ constructor(name='keeps'){super(name);this.version(1).stores({accounts:'id,displayName',posts:'id,&canonicalUrl,shortcode,favorite,deletedAt,createdAt,updatedAt',accountSaves:'id,&[accountId+postId],accountId,postId,savedAt,importedAt',collections:'id,name,accountId',collectionPosts:'id,&[collectionId+postId+sourceAccountId],collectionId,postId',importHistory:'id,accountId,importedAt',settings:'key'});this.version(2).stores({media:'id'});this.version(3).stores({collectionSources:'id,&[collectionId+accountId],collectionId,accountId'}).upgrade(async tx=>{const [collections,memberships,accounts]=await Promise.all([tx.table('collections').toArray(),tx.table('collectionPosts').toArray(),tx.table('accounts').toArray()]);const accountIds=new Set(accounts.map((a:{id:string})=>a.id));const sources=new Map<string,CollectionSource>();for(const collection of collections){if(collection.accountId&&accountIds.has(collection.accountId)){const key=JSON.stringify([collection.id,collection.accountId]);sources.set(key,{id:crypto.randomUUID(),collectionId:collection.id,accountId:collection.accountId})}}for(const membership of memberships){if(membership.sourceAccountId&&accountIds.has(membership.sourceAccountId)){const key=JSON.stringify([membership.collectionId,membership.sourceAccountId]);if(!sources.has(key))sources.set(key,{id:crypto.randomUUID(),collectionId:membership.collectionId,accountId:membership.sourceAccountId})}}await tx.table('collectionSources').bulkAdd([...sources.values()])});}
+}
+export const db=new KeepsDB();
+export const uid=()=>crypto.randomUUID();

@@ -1,0 +1,13 @@
+[
+  {"timestamp":1700000000,"media":[],"label_values":[
+    {"label":"Name","value":"Ideas"},
+    {"label":"Type","value":"SAVED"},
+    {"label":"Privacy","value":"PRIVATE"},
+    {"label":"Update time","timestamp_value":1700000000},
+    {"title":"Items","dict":[
+      {"title":"Saved item","dict":[{"label":"URL","value":"","href":"https://www.instagram.com/p/Example_A/"},{"label":"Caption","value":"An anonymized example."},{"label":"Title","value":""}]},
+      {"title":"Saved item","dict":[{"label":"URL","href":"https://www.instagram.com/reel/Example_B/"},{"label":"Caption","value":"Another example."}]}
+    ]}
+  ]},
+  {"media":[],"label_values":[{"label":"Name","value":"Design"},{"title":"Items","dict":[{"title":"Saved item","dict":[{"label":"URL","href":"https://instagram.com/p/Example_A/?tracking=1"}]}]}]}
+]

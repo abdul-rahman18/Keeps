@@ -1,0 +1,24 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+*.zip
+*.sqlite*
+*.db
+exports/
+private-media/
+.env*
+# Private exports, backups, local data and build state
+/saved_*.json
+/*instagram*.json
+/*backup*.json
+/data/
+/imports/
+/media/
+/backups/
+*.tar
+*.tar.gz
+*.7z
+*.bak
+*.tsbuildinfo
+.DS_Store
